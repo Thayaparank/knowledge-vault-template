@@ -114,6 +114,7 @@ state transition), not on plumbing.
 
 ## Related
 
+- [sdlc-workflow.md](sdlc-workflow.md) — when each of these rules applies, from requirement to release
 - [AGENTS.md](AGENTS.md) — the vault's general operating manual (§7 rules hierarchy)
 - [templates/project-router-template.md](templates/project-router-template.md) — per-repo router file
 - [templates/qa-test-scenario-template.md](templates/qa-test-scenario-template.md) — acceptance-scenario blank for rule 6

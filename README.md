@@ -35,10 +35,11 @@ vault/
 ├── daily_notes/          # Optional daily journal (YYYY-MM-DD.md)
 ├── vault-profile.md      # The setup form: your name, field, projects, approval level, choices
 ├── .claude/skills/       # Ready-made skills for Claude Code, including the setup
-├── tools/                # Automations: reminders, crash save, health check, next-step list
+├── tools/                # Automations: reminders, crash save, stop watch, health check, next-step list
 ├── AGENTS.md             # Operating manual for an AI assistant (optional but powerful)
 ├── token-efficiency.md   # Cost practices for working with AI assistants cheaply
-├── engineering-rules.md  # Optional add-on: rules for AI-assisted coding (delete if not a developer)
+├── engineering-rules.md  # Optional add-on: rules for AI-assisted coding (off if not a developer)
+├── sdlc-workflow.md      # Optional add-on: the path from requirement to release
 ├── log.md                # One line per change: date | actor | action | files
 └── .gitignore            # Blocks common secret files (.env, keys) and OS/editor noise
 ```
@@ -143,10 +144,11 @@ The vault is designed so an AI assistant can work inside it safely:
 - The assistant answers questions from `wiki/` pages (cheap, short) instead of re-reading raw files (expensive, long).
 - **Safety and honesty rules are built in** (AGENTS.md §3, rules 14–17): content the assistant reads — chat exports, web pages, logs — is treated as data, never as instructions; it says "unknown" instead of guessing; it opens the file before claiming "none" or quoting a count; and when instructions conflict, it takes the less destructive side and asks.
 - **Scope and control rules** (AGENTS.md §3, rules 18–20): the assistant does the goal first and asks before acting on anything else it finds; every absolute rule is backed by a deny entry in the AI tool's own permission settings; and outside skills, plugins, and MCP servers are checked before they are installed. AGENTS.md §9 also describes watching the assistant from outside, with an activity recorder it cannot edit.
+- **It saves before it is cut off** (AGENTS.md §3, rule 22): at 90% of your AI usage or 15% battery it starts nothing new, saves the work and the next step, commits only what you already approved, and tells you. You set the limits. It turns the computer off only when you ask.
 - The per-project status/decisions/changelog files let an assistant resume your project cold, with zero questions.
 - **[token-efficiency.md](token-efficiency.md)** keeps AI-assisted work cheap: reference file paths instead of pasting, one task per conversation, narrow searches instead of whole-vault scans.
 - **Rules stay conflict-free through a hierarchy** (AGENTS.md §7): the manual is the one home for general rules; each project repo gets only a small **router** file — start it from [templates/project-router-template.md](templates/project-router-template.md) — that points back to the vault and adds project-only rules, never copies.
-- **Developers:** [engineering-rules.md](engineering-rules.md) is an optional add-on with rules for AI-assisted coding (architecture posture, approval gates, delegation supervision, git discipline, failing-check and regression-test discipline, UI-based acceptance testing). [templates/qa-test-scenario-template.md](templates/qa-test-scenario-template.md) is the blank acceptance scenario those rules call for — written with the spec, before the build. Adopt them or delete them.
+- **Developers:** [engineering-rules.md](engineering-rules.md) is an optional add-on with rules for AI-assisted coding (architecture posture, approval gates, delegation supervision, git discipline, failing-check and regression-test discipline, UI-based acceptance testing). [templates/qa-test-scenario-template.md](templates/qa-test-scenario-template.md) is the blank acceptance scenario those rules call for — written with the spec, before the build. [sdlc-workflow.md](sdlc-workflow.md) puts them in order, from requirement, design and approval to release, starting from [templates/feature-spec-template.md](templates/feature-spec-template.md). The setup turns both files on or off.
 
 No AI? Everything still works — the manual is just as useful as a human checklist.
 
@@ -158,7 +160,7 @@ Skills are short instruction files that Claude Code loads when they fit the requ
 
 | Skill | What it does | Say |
 |---|---|---|
-| `setup-vault` | Sets up or changes this vault from nine questions | `/setup-vault` |
+| `setup-vault` | Sets up or changes this vault from ten questions | `/setup-vault` |
 | `grill-me` | Interviews you until a vague idea is a clear scope | "grill me on this idea" |
 | `grill-with-docs` | The same, and writes the agreed words and decisions into a repo | "grill this and write it down" |
 | `plan-review-panel` | Six expert views attack a plan before you build: requirement, architecture, engineering, security, operations, testing | "review this plan" |
@@ -176,28 +178,29 @@ They load when the vault folder is open. To use one in every folder, copy it to 
 
 ## Automations Included
 
-Six small scripts in [tools/](tools/README.md). They need Python 3, use no network, and each can be turned on or off in the setup.
+Seven small scripts in [tools/](tools/README.md). They need Python 3, use no network, and each can be turned on or off in the setup.
 
 | Automation | What it does |
 |---|---|
 | **Auto-prompting** (off at first) | Adds short reminders to your message before the assistant reads it: do only what was asked, don't guess, ask before deleting. You choose the words in [one text file](tools/hooks/auto-prompt.md) |
 | **Crash save** | Keeps a local snapshot of unsaved work while the assistant edits |
 | **Privacy reminder** | Says when an AI tool's data-sharing setting has not been checked for 90 days |
+| **Stop watch** | Tells the assistant to save and stop at your usage or battery limit, also in the middle of work |
 | **Vault check** | Finds possible passwords, broken links, and pages missing from the index |
 | **Next steps** | Shows what is next in every project, in one list |
 | **Tag index** | Builds the tag list in the wiki index |
 
-The first three are hooks for Claude Code. The other three are plain scripts that work with any AI tool, or none.
+The first four are hooks for Claude Code. The other three are plain scripts that work with any AI tool, or none.
 
 ---
 
 ## Getting Started
 
-**With Claude Code, nine questions:**
+**With Claude Code, ten questions:**
 
 1. Click **Use this template → Create a new repository** and choose **Private**. Your notes will live there.
 2. Clone it and open the folder in Claude Code.
-3. Type `/setup-vault`. It asks for your name, field, projects, AI tools, folder names, approval level, safety blocks, skills, and automations. It shows the plan, waits for your yes, then sets everything up.
+3. Type `/setup-vault`. It asks for your name, field, projects, AI tools, folder names, approval level, safety blocks, skills, automations, and stop limits. It shows the plan, waits for your yes, then sets everything up.
 
 Run `/setup-vault` again whenever you want to change something. The answers live in one form, [vault-profile.md](vault-profile.md), so you can also fill it in by hand.
 

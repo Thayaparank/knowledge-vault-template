@@ -21,6 +21,7 @@ or SPECIALIZE vault rules; it may never cancel one. Target: under ~50 lines. -->
 
 ## Sources of truth — read before non-trivial work
 - `<vault>/AGENTS.md` — general rules (the contract). Read it at session start unless your tool already loads it.
+- `<vault>/sdlc-workflow.md` — the path from requirement to release. Follow it for every change here.
 - `<vault>/wiki/projects/<project>.md` — project hub (architecture, links).
 - `<vault>/wiki/projects/<project>-status.md` — current state + NEXT pointer. **Read first when resuming.**
 - `<vault>/wiki/projects/<project>-decisions.md` — locked/open decisions.

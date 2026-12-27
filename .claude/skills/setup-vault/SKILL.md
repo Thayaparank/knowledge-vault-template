@@ -1,11 +1,11 @@
 ---
 name: setup-vault
 description: >-
-  Sets up this knowledge vault for its owner, or changes the setup later. Asks nine short questions,
+  Sets up this knowledge vault for its owner, or changes the setup later. Asks ten short questions,
   saves the answers in vault-profile.md, shows the plan, then creates the folders, project files,
   approval level, hard blocks, skill choices and automations. Use when the user says "set up my vault", "setup",
   "customise my vault", "change my setup", "add a field", "change the approval level", "turn a skill or
-  an automation on or off", "turn on auto-prompting", or opens the vault while vault-profile.md says "not set up". Not for adding notes
+  an automation on or off", "turn on auto-prompting", "change my stop limits", or opens the vault while vault-profile.md says "not set up". Not for adding notes
   (AGENTS.md section 4) or for starting one more project in a vault that is already set up
   (AGENTS.md section 6).
 ---
@@ -55,6 +55,9 @@ list. Always give the default, and accept "you choose".
 - **Automations (9):** explain each in one line, from the profile. Say plainly that auto-prompting adds
   words to every message, so it uses more of their allowance. Check `python --version` (or `python3`)
   first: without Python, none of them can run, so say so and leave them off.
+- **Stop limits (10):** say what happens at a limit (AGENTS.md rule 22): nothing new, save everything,
+  tell the owner, never turn the computer off unasked. Offer 90% usage and 15% battery. Write the
+  numbers in the profile's *Stop limits* list too; that list is what the stop watch reads.
 
 **Developers get one extra question:** their team's policy on disclosing AI help in commits. It goes
 into `engineering-rules.md` §4.
@@ -81,7 +84,9 @@ stops this setup from editing there.
    what the user said and nothing invented; unknown stays `not known yet`. Put whose project it is and
    its code folder in the hub. Write a real first `NEXT ← RESUME HERE`. Add a line to `wiki/index.md`.
 3. **Not a developer?** Leave `engineering-rules.md` in place and write `Engineering rules: off` under
-   "Set up so far" in the profile. For a developer write `on`.
+   "Set up so far" in the profile. For a developer write `on`: it turns on `engineering-rules.md` and
+   `sdlc-workflow.md` together. For a software project that belongs to a team or client, ask whether it has
+   its own process, and write the answer in the project's hub.
 4. **Settings (Claude Code).** Merge into the vault's `.claude/settings.json`, keeping what is there.
    Include only the parts chosen:
 
@@ -111,9 +116,12 @@ stops this setup from editing there.
    in step 5.
 
    To turn a skill back on, remove its line. For the hook automations (auto-prompting, crash save,
-   privacy reminder), add the matching entries from [tools/README.md](../../../tools/README.md) →
+   stop watch, privacy reminder), add the matching entries from [tools/README.md](../../../tools/README.md) →
    *Turning a hook on*, with the Python command that worked. Crash save needs all three of its
-   entries, and a git repo. Turning one off means deleting its entries. The other three automations
+   entries, and a git repo. The stop watch needs both of its entries, plus the status line from *The stop
+   watch needs one more setting* in `.claude/settings.local.json`; if the user already has a status line,
+   ask before replacing it. If that write is refused too, save it as
+   `outputs/vault-setup/settings.local.json` and tell the user where to copy it. Turning one off means deleting its entries. The other three automations
    need no setting: the profile line is what turns them on. For the guards, follow **Install** in
    [edit-boundary-guards](../edit-boundary-guards/SKILL.md). If the user works with a different AI
    tool, say these blocks don't apply there and name the rules that then rest on the written text only.
@@ -139,6 +147,8 @@ Open the files; don't answer from memory:
       clean or every finding is explained
 - [ ] each hook automation is in the settings file. They start in the next session, so ask the user to
       open one and say what they see
+- [ ] stop watch: `python tools/hooks/stop_watch.py check` shows the limits from the profile. The usage
+      numbers appear only after an answer in a new session, so report them as not checked yet
 - [ ] `git status` shows only files the plan named
 
 Report what passed, what did not, and what was not checked. Then show three things to try first:

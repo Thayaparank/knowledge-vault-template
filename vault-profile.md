@@ -22,7 +22,8 @@
 | 6 | How much the assistant asks first: strict · balanced · light | | balanced |
 | 7 | Hard blocks: basic · basic + guards · none | | basic |
 | 8 | Skills to turn off | | none, all on |
-| 9 | Automations to turn on: auto-prompting · crash save · privacy reminder · vault check · next steps · tag index | | all except auto-prompting |
+| 9 | Automations to turn on: auto-prompting · crash save · privacy reminder · stop watch · vault check · next steps · tag index | | all except auto-prompting |
+| 10 | Stop limits: at what AI usage and battery level the assistant saves everything and stops | | 90% usage, 15% battery |
 
 ## What the answers mean
 
@@ -53,9 +54,23 @@ rule in AGENTS.md.
 | **auto-prompting** | adds short reminders to each message before the assistant reads it; you choose the words. Uses a little more of your AI allowance | by itself |
 | **crash save** | keeps a local snapshot of unsaved work | by itself |
 | **privacy reminder** | says when an AI tool's data-sharing setting has not been checked for 90 days | by itself |
+| **stop watch** | tells the assistant when a stop limit is reached, also in the middle of work. AI usage is seen only on a paid Claude plan with Claude Code's status line showing; the battery needs neither | by itself |
 | **vault check** | finds possible passwords, broken links and missing index lines | in the first session of each month, and when you ask |
 | **next steps** | one list of what is next in every project | when you ask |
 | **tag index** | rebuilds the tags in the wiki index | after pages are added |
+
+**Engineering rules.** For software work the assistant follows [engineering-rules.md](engineering-rules.md)
+(layers, tests, git) and [sdlc-workflow.md](sdlc-workflow.md) (requirement → design → approval → build →
+check → release). The setup turns both on for a developer and off for everyone else.
+
+## Stop limits
+
+When a limit is reached the assistant starts nothing new, saves everything, and tells you (AGENTS.md
+rule 22). It never turns the computer off unless you ask. Change a number, or write `off`.
+
+- Usage, percent of the AI tool's limit that is used: 90
+- Battery, percent left when not charging: 15
+- Conversation, percent full (saves and suggests a new one, does not stop): 80
 
 ## Privacy checks
 

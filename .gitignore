@@ -21,3 +21,4 @@ desktop.ini
 # Script leftovers and per-machine Claude Code settings
 __pycache__/
 .claude/settings.local.json
+tools/hooks/.state/

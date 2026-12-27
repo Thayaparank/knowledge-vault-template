@@ -7,6 +7,7 @@
 <The exact next action, specific enough to start cold with zero questions.>
 
 ## Current state
+- Stage: <software projects only: the stage from sdlc-workflow.md, and the spec it belongs to>
 - <what is done and verified>
 - <what is in progress, and exactly where it stopped>
 
