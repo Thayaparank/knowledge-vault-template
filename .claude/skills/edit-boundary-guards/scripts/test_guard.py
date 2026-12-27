@@ -53,6 +53,18 @@ with tempfile.TemporaryDirectory() as d:
               "git push --force origin feature", 'echo "rm -rf /"', "git commit -m 'no force push to main'", "git reset --hard", "DROP TABLE x"]:
         check("silent " + c, sh(c), None)
 
+    # quotes: a folder name with a space is one word, and a commit message is not a command
+    for c in ['rm -rf "C:/Users/John Smith/vault/tmp-build"', "rm -rf '/Users/John Smith/vault/tmp'", "rm -rf /home/john\\ smith/vault/tmp",
+              'git commit -m "docs: never push --force to main"', 'git commit -m "notes" -m "step one; rm -rf ~ is always denied"',
+              'git commit -m "list:\nrm -rf / is denied\n"', "git stash push -f main", 'git commit -m "say \\"hi\\"; rm -rf /"']:
+        check("silent " + c.replace("\n", " "), sh(c), None)
+    check("silent Remove-Item in a folder with a space",
+          sh('Remove-Item -Recurse -Force "C:\\Users\\John Smith\\vault\\tmp"', tool="PowerShell"), None)
+    for c in ['rm -rf "C:/Users/John Smith"', 'rm -rf "/home/john smith/"', "rm -rf ${HOME}", "(rm -rf ~)", "echo 'done' && rm -rf /", "echo it's fine; rm -rf /",
+              "git -c a.b=c -C 'my repo' push --force origin main", 'git push --force "origin" "main"', "echo a\nrm -rf /"]:
+        check("deny   " + c.replace("\n", " "), sh(c), "deny")
+    check("deny   Remove-Item home with a space", sh('Remove-Item -Recurse -Force "C:\\Users\\John Smith\\"', tool="PowerShell"), "deny")
+
     # careful mode, this session only
     run(["careful", "--session", "s1"], env)
     for c in ["rm -rf ./build", "git push --force origin feature", "git push -f", "git reset --hard HEAD~1", "git clean -fdx",
@@ -60,7 +72,7 @@ with tempfile.TemporaryDirectory() as d:
               'mysql -e "UPDATE users SET a=1"', "TRUNCATE TABLE users"]:
         check("ask    " + c, sh(c), "ask")
     check("ask    Remove-Item", sh("Remove-Item .\\build -Recurse -Force", tool="PowerShell"), "ask")
-    for c in ["grep -rn 'DROP TABLE' ./docs", 'psql -c "DELETE FROM users WHERE id=1"', "git clean -n", "git branch -d old", "ls -la"]:
+    for c in ['git commit -m "undo reset --hard"', "grep -rn 'DROP TABLE' ./docs", 'psql -c "DELETE FROM users WHERE id=1"', "git clean -n", "git branch -d old", "ls -la"]:
         check("silent " + c, sh(c), None)
     check("silent careful is per session", sh("git reset --hard", session="s2"), None)
     run(["uncareful", "--session", "s1"], env)

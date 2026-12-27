@@ -11,7 +11,7 @@ summary: One line — what a person walks through on screen, and what it proves.
 
 # QA Scenario — <feature name>
 
-> Canonical rule: [engineering-rules.md](../engineering-rules.md) §6 — every feature ships
+> Canonical rule: `engineering-rules.md` §6 in the vault root — every feature ships
 > with a UI-based QA scenario, **written with the spec, before the build**. This document
 > IS the acceptance definition for <feature>. The automated suite proves the API behaves;
 > this proves the product works.

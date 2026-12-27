@@ -9,7 +9,7 @@ vault-profile.md under "Stop limits". What to do when one is reached is in AGENT
     python stop_watch.py check        show the readings now; exit 1 = a limit is reached
 
 Claude Code gives the usage numbers only to its status line, so without the status line only the battery
-is watched. It keeps percentages and reset times in the .state folder beside this file, nothing else. It
+is watched. It keeps percentages, reset times and conversation ids in the .state folder beside this file. It
 uses no network, never stops the work itself, and never turns the computer off.
 """
 import json
@@ -49,17 +49,22 @@ def number(value):
 
 
 def read_limits():
-    """The limits from the profile. A missing line takes the default; "off" becomes None."""
-    limits = dict(DEFAULTS)
+    """(limits, lines it could not read). A missing or unreadable line takes the default; "off" becomes None."""
+    limits, unread = dict(DEFAULTS), []
     try:
         text = PROFILE.read_text(encoding="utf-8")
     except OSError:
-        return limits
+        return limits, unread
     section = re.search(r"^## Stop limits\s*$(.*?)(?=^## |\Z)", text, re.M | re.S)
-    for name, value in re.findall(r"^- (\w+)[^:\n]*:\s*(\d+|off)\b", section.group(1) if section else "", re.M | re.I):
-        if name.lower() in limits:
-            limits[name.lower()] = None if value.lower() == "off" else int(value)
-    return limits
+    for line in re.findall(r"^[-*] (.+)$", section.group(1) if section else "", re.M):
+        name = re.search(r"\b(usage|battery|conversation)\b", line, re.I)
+        value = re.search(r"\b(\d+|off|no|none)\b", line.rsplit(":", 1)[-1], re.I) if ":" in line else None
+        if name and value:
+            number_given = value.group(1).isdigit()
+            limits[name.group(1).lower()] = int(value.group(1)) if number_given else None
+        else:
+            unread.append(line)
+    return limits, unread
 
 
 def battery():
@@ -139,7 +144,7 @@ def notice(found, told, event):
 def run_hook():
     call = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))
     event, session = str(call.get("hook_event_name") or ""), str(call.get("session_id") or "")
-    found = reached(read_limits(), read_json(USAGE_FILE), session, battery(), time.time())
+    found = reached(read_limits()[0], read_json(USAGE_FILE), session, battery(), time.time())
     all_told = read_json(TOLD_FILE)
     told = all_told.pop(session, [])
     text = notice(found, told, event)
@@ -169,14 +174,14 @@ def run_statusline():
     shown = ["%s %d%%" % (WINDOWS[key], percent) for key, percent, _ in live_windows(usage, now)] or ["usage: not given yet"]
     if full is not None:
         shown.append("conversation %d%% full" % full)
-    if reached(read_limits(), usage, session, None, now):
+    if reached(read_limits()[0], usage, session, None, now):
         shown.insert(0, "LIMIT REACHED")
     print(" | ".join(shown))
     write_json(USAGE_FILE, usage)
 
 
 def run_check():
-    limits, usage, power, now = read_limits(), read_json(USAGE_FILE), battery(), time.time()
+    (limits, unread), usage, power, now = read_limits(), read_json(USAGE_FILE), battery(), time.time()
     say = lambda name, value, limit: print("%-14s %-34s limit %s" % (name, value, "off" if limit is None else "%d%%" % limit))
     readings = list(live_windows(usage, now))
     for key, percent, _ in readings:
@@ -185,6 +190,8 @@ def run_check():
     if not readings:
         say("usage", "no reading, ask the owner", limits["usage"])
     say("battery", "%d%%, %s" % (power[0], "on battery" if power[1] else "plugged in") if power else "no battery found", limits["battery"])
+    for line in unread:
+        print("NOT UNDERSTOOD in vault-profile.md, so the default counts: %s" % line)
     found = reached(limits, usage, "", power, now)
     print("\n%s" % ("STOP: " + "; ".join(found.values()) if found else "No limit reached."))
     return 1 if found else 0

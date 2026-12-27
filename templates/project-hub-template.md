@@ -24,4 +24,4 @@ tags: [project, <keyword>]
 - [<related wiki page>](<relative path>)
 
 ## Sources
-- [raw project folder](../../raw/projects/<project>/)
+- `raw/projects/<project>/` — the project's own documents, once there are any

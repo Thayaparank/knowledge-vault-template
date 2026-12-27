@@ -17,8 +17,8 @@ run. This skill is the switch. It needs Python 3 and nothing else.
 ## First: is the hook installed?
 
 The boundaries do nothing until the hook is registered. Look for `guard.py` under `PreToolUse` in the
-vault's `.claude/settings.json` or in `~/.claude/settings.json`. If it is in neither, say so, and
-offer to register it (see **Install**). **Never tell the user a boundary is on without this check.**
+vault's `.claude/settings.local.json` or `.claude/settings.json`, or in `~/.claude/settings.json`. If it
+is in none of them, say so, and offer to register it (see **Install**). **Never tell the user a boundary is on without this check.**
 
 ## Commands
 
@@ -76,7 +76,8 @@ there. Check first that `<python>` really runs: `<python> --version` must print 
 }
 ```
 
-- **This vault only:** put it in the vault's `.claude/settings.json`.
+- **This vault only:** put it in the vault's `.claude/settings.local.json`. That file is for this computer
+  only, because the Python command can differ; on a second computer install it again.
 - **Every folder:** copy this skill's folder to `~/.claude/skills/`, and put the entry in
   `~/.claude/settings.json` with the script's full path in place of `${CLAUDE_PROJECT_DIR}/...`.
 
@@ -92,6 +93,7 @@ Unfreeze. To remove the guards, delete the entry.
 - **If the hook can't start** (Python moved, file missing), Claude Code shows an error and the call
   goes ahead.
 - Works in Claude Code. Other AI tools need their own hook setup.
+- It keeps which boundary is on in `~/.claude/guard-state/`, outside the vault.
 
 ## Source
 

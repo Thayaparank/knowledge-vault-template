@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "ask": [
+      "Bash(git commit *)",
+      "Bash(curl *)",
+      "Bash(wget *)",
+      "PowerShell(git commit *)",
+      "PowerShell(curl *)",
+      "PowerShell(Invoke-WebRequest *)",
+      "PowerShell(Invoke-RestMethod *)",
+      "WebFetch",
+      "mcp__*"
+    ]
+  }
+}

@@ -14,18 +14,22 @@ from pathlib import Path
 
 PROFILE = Path(__file__).resolve().parents[2] / "vault-profile.md"
 MAX_DAYS = 90
-LINE = re.compile(r"^- (.+?): last checked (\S+)\s*$", re.M)
+LINE = re.compile(r"^[-*] ([^:\n]+):?(.*)$", re.M)
 
 
 def overdue(text, today):
     section = re.search(r"^## Privacy checks\s*$(.*?)(?=^## |\Z)", text, re.M | re.S)
     late = []
-    for tool, when in LINE.findall(section.group(1) if section else ""):
+    for tool, rest in LINE.findall(section.group(1) if section else ""):
+        date = re.search(r"\d{4}-\d\d-\d\d", rest)
         try:
-            if (today - datetime.date.fromisoformat(when)).days > MAX_DAYS:
-                late.append("%s (last checked %s)" % (tool, when))
+            when = datetime.date.fromisoformat(date.group(0)) if date else None
         except ValueError:
-            late.append("%s (never checked)" % tool)
+            when = None
+        if when is None:
+            late.append("%s (never checked)" % tool.strip())
+        elif (today - when).days > MAX_DAYS:
+            late.append("%s (last checked %s)" % (tool.strip(), when))
     return late
 
 

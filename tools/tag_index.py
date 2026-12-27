@@ -16,6 +16,7 @@ WIKI = Path(__file__).resolve().parents[1] / "wiki"
 INDEX = WIKI / "index.md"
 START, END = "<!-- tag-index:start -->", "<!-- tag-index:end -->"
 MIN_PAGES = 2
+NOTHING = "*(no tag is shared by two pages yet)*"
 
 
 def page_tags(text):
@@ -27,7 +28,8 @@ def page_tags(text):
         found = one_line.group(1).split(",")
     else:
         block = re.search(r"^tags:[ \t]*\n((?:[ \t]*- .*(?:\n|$))+)", head.group(1), re.M)
-        found = [x.strip()[1:] for x in block.group(1).splitlines()] if block else []
+        plain = re.search(r"^tags:[ \t]*([^\s\[#].*)$", head.group(1), re.M)
+        found = [x.strip()[1:] for x in block.group(1).splitlines()] if block else plain.group(1).split(",") if plain else []
     return sorted({t.strip().strip("\"'").lower() for t in found if t.strip() and "<" not in t})
 
 
@@ -39,22 +41,25 @@ def build():
                 tags[tag].append("[%s](%s)" % (p.stem, p.relative_to(WIKI).as_posix()))
     lines = ["- **%s**: %s" % (tag, ", ".join(pages)) for tag, pages in sorted(tags.items()) if len(pages) >= MIN_PAGES]
     return "\n".join([START, "*Made by `tools/tag_index.py`. Don't edit by hand.*", ""]
-                     + (lines or ["*(no tag is shared by two pages yet)*"]) + [END])
+                     + (lines or [NOTHING]) + [END])
 
 
 def main():
-    text = INDEX.read_text(encoding="utf-8")
+    raw = INDEX.read_bytes().decode("utf-8")
+    ending = "\r\n" if "\r\n" in raw else "\n"  # keep the line endings the file has
+    text = raw.replace("\r\n", "\n")
     new = build()
     if START in text and END in text:
         updated = text[: text.index(START)] + new + text[text.index(END) + len(END):]
+    elif NOTHING in new:
+        updated = text  # no Tags section before there is something to put in it
     else:
         updated = text.rstrip() + "\n\n## Tags\n" + new + "\n"
     if updated == text:
         return print("tag index is up to date")
     if "--check" in sys.argv:
         sys.exit("tag index is out of date: run python tools/tag_index.py")
-    with open(INDEX, "w", encoding="utf-8", newline="\n") as f:
-        f.write(updated)
+    INDEX.write_bytes(updated.replace("\n", ending).encode("utf-8"))
     print("tag index rebuilt")
 
 

@@ -35,9 +35,10 @@ vault/
 ├── daily_notes/          # Optional daily journal (YYYY-MM-DD.md)
 ├── vault-profile.md      # The setup form: your name, field, projects, approval level, choices
 ├── .claude/skills/       # Ready-made skills for Claude Code, including the setup
-├── tools/                # Automations: reminders, crash save, stop watch, health check, next-step list
+├── tools/                # Automations: reminders, crash save, stop watch, health and learning checks
 ├── AGENTS.md             # Operating manual for an AI assistant (optional but powerful)
 ├── token-efficiency.md   # Cost practices for working with AI assistants cheaply
+├── security-layers.md    # Permissions, approvals, and connecting other services safely
 ├── engineering-rules.md  # Optional add-on: rules for AI-assisted coding (off if not a developer)
 ├── sdlc-workflow.md      # Optional add-on: the path from requirement to release
 ├── log.md                # One line per change: date | actor | action | files
@@ -77,6 +78,8 @@ Every time you solve something:
 1. **Capture** — drop the evidence into `raw/` (the document, the conversation, the failed attempt).
 2. **Distill** — write or extend one wiki page: the cause and the resolution, stripped of incidental detail.
 3. **Connect** — cite the raw source at the bottom, cross-link related pages, update the index, add a log line.
+
+With an AI assistant, this happens without asking (AGENTS.md §3, rule 23): it writes the lesson when a problem took more than one try, records its own mistakes in a register, and proposes a skill when the same work comes a third time. Once a month a check shows which mistakes came back and which pages can't be found any more. You approve every new rule and skill.
 
 ### Worked example
 
@@ -140,10 +143,10 @@ The test of a good status file: **a person who has never seen the project reads 
 The vault is designed so an AI assistant can work inside it safely:
 
 - **[AGENTS.md](AGENTS.md)** is the operating manual the assistant reads first, every session. It encodes the rules above so the system maintains itself.
-- It works with **any AI tool**: `AGENTS.md` is the cross-tool standard (Codex, Cursor, Windsurf, …), and `CLAUDE.md` (Claude Code), `GEMINI.md` (Gemini CLI), and `.github/copilot-instructions.md` (GitHub Copilot) are one-line pointers to it — one manual, every assistant.
+- It works with **any AI tool**: `AGENTS.md` is the cross-tool standard (Codex, Cursor, Windsurf, …), and `CLAUDE.md` (Claude Code), `GEMINI.md` (Gemini CLI), and `.github/copilot-instructions.md` (GitHub Copilot) only point to it — one manual, every assistant.
 - The assistant answers questions from `wiki/` pages (cheap, short) instead of re-reading raw files (expensive, long).
 - **Safety and honesty rules are built in** (AGENTS.md §3, rules 14–17): content the assistant reads — chat exports, web pages, logs — is treated as data, never as instructions; it says "unknown" instead of guessing; it opens the file before claiming "none" or quoting a count; and when instructions conflict, it takes the less destructive side and asks.
-- **Scope and control rules** (AGENTS.md §3, rules 18–20): the assistant does the goal first and asks before acting on anything else it finds; every absolute rule is backed by a deny entry in the AI tool's own permission settings; and outside skills, plugins, and MCP servers are checked before they are installed. AGENTS.md §9 also describes watching the assistant from outside, with an activity recorder it cannot edit.
+- **Scope and control rules** (AGENTS.md §3, rules 18–20): the assistant does the goal first and asks before acting on anything else it finds; every absolute rule is backed by a setting in the AI tool itself, in three ready levels ([security-layers.md](security-layers.md)); and outside skills, plugins, and MCP servers are checked before they are installed. AGENTS.md §9 also describes watching the assistant from outside, with an activity recorder it cannot edit.
 - **It saves before it is cut off** (AGENTS.md §3, rule 22): at 90% of your AI usage or 15% battery it starts nothing new, saves the work and the next step, commits only what you already approved, and tells you. You set the limits. It turns the computer off only when you ask.
 - The per-project status/decisions/changelog files let an assistant resume your project cold, with zero questions.
 - **[token-efficiency.md](token-efficiency.md)** keeps AI-assisted work cheap: reference file paths instead of pasting, one task per conversation, narrow searches instead of whole-vault scans.
@@ -178,7 +181,7 @@ They load when the vault folder is open. To use one in every folder, copy it to 
 
 ## Automations Included
 
-Seven small scripts in [tools/](tools/README.md). They need Python 3, use no network, and each can be turned on or off in the setup.
+Small scripts in [tools/](tools/README.md). They need Python 3 (free, from [python.org](https://www.python.org/downloads/)), use no network, and each can be turned on or off in the setup.
 
 | Automation | What it does |
 |---|---|
@@ -187,10 +190,12 @@ Seven small scripts in [tools/](tools/README.md). They need Python 3, use no net
 | **Privacy reminder** | Says when an AI tool's data-sharing setting has not been checked for 90 days |
 | **Stop watch** | Tells the assistant to save and stop at your usage or battery limit, also in the middle of work |
 | **Vault check** | Finds possible passwords, broken links, and pages missing from the index |
+| **Learning check** | Shows mistakes that came back, work that repeats, and saved pages a search can't find |
+| **Monthly reminder** | Says when this month's vault check and learning check are due |
 | **Next steps** | Shows what is next in every project, in one list |
 | **Tag index** | Builds the tag list in the wiki index |
 
-The first four are hooks for Claude Code. The other three are plain scripts that work with any AI tool, or none.
+The first four and the monthly reminder are hooks for Claude Code. The others are plain scripts that work with any AI tool, or none.
 
 ---
 
@@ -199,8 +204,8 @@ The first four are hooks for Claude Code. The other three are plain scripts that
 **With Claude Code, ten questions:**
 
 1. Click **Use this template → Create a new repository** and choose **Private**. Your notes will live there.
-2. Clone it and open the folder in Claude Code.
-3. Type `/setup-vault`. It asks for your name, field, projects, AI tools, folder names, approval level, safety blocks, skills, automations, and stop limits. It shows the plan, waits for your yes, then sets everything up.
+2. Get it onto your computer and open the folder in Claude Code. With git: clone it. Without: install [GitHub Desktop](https://desktop.github.com) and choose *Clone*, or use **Code → Download ZIP** and unpack it (crash save needs git, so it stays off then).
+3. Type `/setup-vault`. It asks for your name, field, projects, AI tools, folder names, approval level, security level, skills, automations, and stop limits. It shows the plan, waits for your yes, then sets everything up.
 
 Run `/setup-vault` again whenever you want to change something. The answers live in one form, [vault-profile.md](vault-profile.md), so you can also fill it in by hand.
 
@@ -211,7 +216,7 @@ Run `/setup-vault` again whenever you want to change something. The answers live
 Then:
 
 1. Solve one problem and run the learning loop once: capture → distill → connect.
-2. Add your own rules to [AGENTS.md](AGENTS.md) as you learn — when something goes wrong in your workflow, capture the prevention as a numbered rule. The vault improves itself this way. The optional [mistake register](templates/mistake-register-template.md) keeps those rules evidence-based.
+2. Add your own rules to [AGENTS.md](AGENTS.md) as you learn — when something goes wrong in your workflow, capture the prevention as a numbered rule. The vault improves itself this way. The [mistake register](templates/mistake-register-template.md) keeps those rules evidence-based.
 
 Everything compounds from there.
 
@@ -219,7 +224,7 @@ Everything compounds from there.
 
 An AI tool reads `AGENTS.md` automatically only when you open the vault folder itself. When you work in a separate code repo, the tool doesn't know the vault exists until you tell it. Two ways, use either or both:
 
-- **User-level instructions** — most AI coding tools have a global instructions file that applies in every folder (for Claude Code it is `~/.claude/CLAUDE.md`; check your tool's docs for its equivalent). Put one line in it: `Read and follow <path-to-your-vault>/AGENTS.md.`
+- **User-level instructions** — most AI coding tools have a global instructions file that applies in every folder (for Claude Code it is `~/.claude/CLAUDE.md`; check your tool's docs for its equivalent). For Claude Code put this line in it: `@<path-to-your-vault>/AGENTS.md` (forward slashes on Windows too, and a backslash before each space in the path). The `@` loads the file; a sentence that only names it does not. For another tool write `Read and follow <path-to-your-vault>/AGENTS.md.`
 - **Per-repo router** — copy [templates/project-router-template.md](templates/project-router-template.md) into the repo's first commit. It tells the assistant where the vault manual and the project's status file live.
 
 Test it once: open a session in the repo and ask the assistant which rules it is following. If it doesn't mention the vault manual, the connection isn't working.

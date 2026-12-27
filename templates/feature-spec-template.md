@@ -9,7 +9,7 @@ summary: One line — what a person can do after this that they cannot do now.
 
 # Spec — <feature name>
 
-> Stages 1, 2, 4 and 8 of [sdlc-workflow.md](../sdlc-workflow.md). Save it as
+> Stages 1, 2, 4 and 8 of `sdlc-workflow.md` in the vault root. Save it as
 > `outputs/<project>/NNN-spec-<feature>.md`. Keep it to what is needed to decide and build. Write
 > `not known yet` where something is open; never fill a gap with a guess.
 

@@ -1,1 +1,3 @@
-Read and follow [AGENTS.md](AGENTS.md) — the operating manual for this vault. It applies in full, every session, before touching any other file.
+@./AGENTS.md
+
+The line above loads `AGENTS.md`, the operating manual for this vault. It applies in full, every session. Edit the rules there, never here.

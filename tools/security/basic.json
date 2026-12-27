@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(/raw/**)",
+      "Bash(git push --force*)",
+      "Bash(git push * --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * -f*)",
+      "PowerShell(git push --force*)",
+      "PowerShell(git push * --force*)",
+      "PowerShell(git push -f*)",
+      "PowerShell(git push * -f*)"
+    ]
+  }
+}

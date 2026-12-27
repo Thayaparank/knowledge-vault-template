@@ -1,0 +1,41 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/.env.local)",
+      "Read(**/.env.production)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Read(**/*.pfx)",
+      "Read(**/*.p12)",
+      "Read(**/secrets/**)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(git reset --hard*)",
+      "Bash(git clean *)",
+      "Bash(git branch -D *)",
+      "Bash(rm *)",
+      "Bash(npm install *)",
+      "Bash(npm publish*)",
+      "Bash(pip install *)",
+      "Bash(gh pr create*)",
+      "Bash(gh release *)",
+      "Bash(gh repo *)",
+      "PowerShell(git push *)",
+      "PowerShell(git reset --hard*)",
+      "PowerShell(git clean *)",
+      "PowerShell(git branch -D *)",
+      "PowerShell(Remove-Item *)",
+      "PowerShell(npm install *)",
+      "PowerShell(npm publish*)",
+      "PowerShell(pip install *)",
+      "PowerShell(gh pr create*)",
+      "PowerShell(gh release *)",
+      "PowerShell(gh repo *)"
+    ],
+    "disableBypassPermissionsMode": "disable"
+  }
+}

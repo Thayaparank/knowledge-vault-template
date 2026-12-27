@@ -42,7 +42,7 @@ def written_length(message):
 
 def additions(message, text):
     message = message.strip()
-    if not message or message.startswith("/") or re.match(r"#plain\b", message, re.I):
+    if not message or re.match(r"/[\w:-]+(\s|$)|#plain\b", message, re.I):  # /command, but not /a/file/path
         return []
     parts = []
     is_long = written_length(message) >= LONG_FROM

@@ -24,11 +24,11 @@ SECRETS = [
     ("AI service key", r"\bsk-[A-Za-z0-9_-]{20,}"),
     ("Google key", r"\bAIza[0-9A-Za-z_-]{35}"),
     ("Slack token", r"\bxox[abprs]-[A-Za-z0-9-]{10,}"),
-    ("password in a connection text", r"(?i)\b(password|pwd)\s*=\s*(?!<|\*|\.\.\.|\$|\{|%)[^\s;\"'`]{6,}"),
+    ("password in a connection text", r"(?i)\b(password|pwd)\s*=\s*(?!<|\*|\.\.\.|\$|\{|%|[\w.]+\()[^\s;\"'`]{6,}"),
     ("password in a link", r"://[^/\s:@<]+:(?!<)[^/\s:@]{4,}@"),
 ]
 TEXT_TYPES = {".md", ".txt", ".json", ".yml", ".yaml", ".env", ".ini", ".cfg", ".config", ".csv", ".sql", ".ps1", ".sh", ".py"}
-SKIP_FOLDERS = {".git", "node_modules", "__pycache__", ".obsidian"}
+SKIP_FOLDERS = {".git", "node_modules", "__pycache__", ".obsidian", ".venv", "venv"}
 
 
 def rel(path):
@@ -67,7 +67,7 @@ def check():
         if p.suffix.lower() not in TEXT_TYPES and not p.name.startswith(".env"):
             continue
         text = read(p)
-        if rel(p).split("/")[0] not in ("tools", ".claude"):  # those hold patterns and test samples
+        if not rel(p).startswith(("tools/", ".claude/skills/")):  # those hold patterns and test samples
             for n, line in enumerate(text.splitlines(), 1):
                 for kind, pattern in SECRETS:
                     if re.search(pattern, line):
@@ -114,7 +114,7 @@ def check():
             for heading in ("Related", "Sources"):
                 if not re.search(r"^## %s\b" % heading, text, re.M):
                     rules.append("no '## %s' section: %s" % (heading, where))
-        if text.count("\n") > PAGE_LINES:
+        if text.count("\n") > PAGE_LINES and p.name != "mistake-register.md":  # that one only grows
             rules.append("longer than %d lines, split it: %s" % (PAGE_LINES, where))
 
     log, index = VAULT / "log.md", wiki / "index.md"

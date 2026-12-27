@@ -1,8 +1,8 @@
 # Engineering Rules — Optional Add-on for Developers
 
 > Rules for AI-assisted **software development**, distilled from real incidents in a
-> working developer's vault. If your vault isn't about code, delete this file.
-> Adopt what fits; every rule here earned its place by something going wrong without it.
+> working developer's vault. If your vault isn't about code, the
+> setup turns this file off. Adopt what fits; every rule here earned its place by something going wrong without it.
 
 ---
 
@@ -60,10 +60,11 @@ When work is delegated (to a subagent, a cheaper model, or any automation):
   auto-commit when all test gates pass on approved-plan work).
 - **Failing or unverified work is never committed.** Tests green first, changelog entry
   committed together with the change.
-- **At every stop, work already approved to commit is committed AND pushed** to the
-  working branch — a commit sitting only on one machine is not saved. This never creates
-  commit permission: unapproved work stays on disk and is reported as uncommitted. Never
-  push protected branches without the owner's word.
+- **At every stop, work already approved to commit is committed, and pushed once the owner
+  has said yes to pushing** that branch: ask once per branch, at the start, because a commit
+  sitting only on one machine is not saved. This never creates commit permission: unapproved
+  work stays on disk and is reported as uncommitted. Never push protected branches without
+  the owner's word.
 - **Never force-push** (`--force`, `--force-with-lease`) without the owner's explicit word,
   every time. An ordinary push is repairable with a follow-up commit; a force-push can
   delete the only remaining copy of someone else's work.

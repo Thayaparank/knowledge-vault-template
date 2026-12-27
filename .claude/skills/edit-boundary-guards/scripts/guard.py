@@ -74,10 +74,45 @@ def inside(target, roots):
 
 
 # ---------------------------------------------------------------- command reading
+def simple_commands(command):
+    """Split like a shell does: a space, `;`, `|`, `&` or new line inside quotes does not split anything."""
+    words, word, started, quote, skip = [], "", False, None, False
+    for here, following in zip(command + "\n", command[1:] + "\n\n"):
+        if skip:
+            word, skip = word + here, False
+        elif here == "\\" and (following in "\"'" or (quote is None and following in " ;|&\n")):
+            skip = started = True  # an escaped quote or space; any other backslash is part of a Windows path
+        elif quote:
+            if here == quote:
+                quote = None
+            else:
+                word += here
+        elif here in "\"'":
+            quote, started = here, True
+        elif here.isspace() or here in ";|&":
+            if word or started:
+                words.append(word)
+            word, started = "", False
+            if here in ";|&\n" and words:
+                yield words
+                words = []
+        else:
+            word += here
+    if quote:  # a quote that never closes: read it again without quotes, so nothing after it is missed
+        for part in re.split(r"[;|&\n]+", command):
+            if part.split():
+                yield [w.strip("\"'") for w in part.split()]
+
+
 def segments(command):
-    """Split a command line into simple commands, each a list of bare words."""
-    for part in re.split(r"[;|&\n]+", command):
-        words = [w.strip("\"'") for w in part.strip(" \t({").rstrip(" \t)}").split()]
+    """The simple commands in a command line, each a list of bare words, without brackets, sudo and VAR=x."""
+    for words in simple_commands(command):
+        words = [words[0].lstrip("({")] + words[1:]
+        last = words[-1]
+        for opening, closing in ("()", "{}"):
+            while last.endswith(closing) and last.count(closing) > last.count(opening):
+                last = last[:-1]
+        words = [w for w in words[:-1] + [last] if w] if len(words) > 1 else [w for w in [last.lstrip("({")] if w]
         while words and (words[0] in ("sudo", "command", "env", "nohup") or re.match(r"^\w+=", words[0])):
             words = words[1:]
         if words:
@@ -117,9 +152,14 @@ def is_root_or_home(target):
 
 def git_push(words):
     """(is_push, forced, branches named) for a git command."""
-    if words[0].lower() not in ("git", "git.exe") or "push" not in words:
+    if words[0].lower() not in ("git", "git.exe"):
         return False, False, []
-    args = words[words.index("push") + 1:]
+    at = 1
+    while at < len(words) and words[at].startswith("-"):  # git's own options; these take a value: -C folder
+        at += 2 if words[at] in ("-C", "-c", "--git-dir", "--work-tree", "--namespace") else 1
+    if at >= len(words) or words[at] != "push":
+        return False, False, []
+    args = words[at + 1:]
     forced = any(a.startswith("--force") or re.match(r"^-[a-z]*f[a-z]*$", a) for a in args)
     refs = [a for a in args if not a.startswith("-")][1:]  # the first bare word is the remote
     forced = forced or any(r.startswith("+") for r in refs)
@@ -166,7 +206,7 @@ def check_careful(command):
         push, forced, _ = git_push(words)
         if push and forced:
             return "Force-push rewrites remote history."
-        line = " ".join(words)
+        line = " ".join(w for w in words if not re.search(r"\s", w))  # a message in quotes is not a command
         if words[0].lower() in ("git", "git.exe"):
             for pattern, why in ASK_GIT:
                 if re.search(pattern, line):
@@ -196,17 +236,17 @@ def check_freeze(call, session):
         allowed = json.loads(path.read_text(encoding="utf-8"))["allowed"]
         roots = [norm(p) for p in allowed]
     except (OSError, ValueError, KeyError, TypeError):
-        return "An edit boundary is set but could not be read. Clear it with /unfreeze."
+        return "An edit boundary is set but could not be read. The user can say \"unfreeze\" to clear it."
     if not roots:
-        return "An edit boundary is set but lists no folder. Clear it with /unfreeze."
+        return "An edit boundary is set but lists no folder. The user can say \"unfreeze\" to clear it."
     tool_input = call.get("tool_input") or {}
     target = tool_input.get("file_path") or tool_input.get("notebook_path")
     if not target:
         return "An edit boundary is set and this call names no file to check."
     if inside(norm(target, call.get("cwd")), roots):
         return None
-    return ("Edit blocked: %s is outside the frozen folders (%s). Ask the user to widen the boundary "
-            "with /freeze or clear it with /unfreeze. Do not work around it." % (target, "; ".join(allowed)))
+    return ("Edit blocked: %s is outside the frozen folders (%s). Only the user can widen the boundary "
+            "(\"freeze\" with more folders) or clear it (\"unfreeze\"). Do not work around it." % (target, "; ".join(allowed)))
 
 
 def hook():

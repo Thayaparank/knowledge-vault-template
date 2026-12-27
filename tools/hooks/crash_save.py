@@ -4,8 +4,9 @@
 A Claude Code hook for PostToolUse (after an edit, at most every 90 seconds), Stop and PreCompact.
 
 It writes the current files into git's own storage and points refs/wip/<branch> at them. It does not
-commit to your branch, stage anything, change a file, or push. Files in .gitignore are left out. If new
-files add up to more than 50 MB, only files git already tracks are saved.
+commit to your branch, stage anything, change a file, or push. Files in .gitignore are left out, and so is
+a git repo inside this one. If new files add up to more than 50 MB, only files git already tracks are saved.
+In the snapshot's name a / in the branch becomes --. If it can't save, it tells the user once.
 
     python crash_save.py                     run as the hook (reads JSON on stdin)
     python crash_save.py save                take a snapshot of the current repo now
@@ -18,6 +19,7 @@ Snapshots stay on this computer, so this is not a backup. Remove them with
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -60,17 +62,21 @@ def find_repo(start):
 
 def branch_ref(repo):
     name = git(repo, "symbolic-ref", "--quiet", "--short", "HEAD", check=False) or "detached"
-    return "refs/wip/" + name
+    return "refs/wip/" + name.replace("/", "--")  # refs/wip/fix and refs/wip/fix/a could not both exist
 
 
-def new_files_size(repo):
-    total = 0
+def new_files(repo):
+    """(bytes in new files, git repos inside this one). Git lists such a repo as a folder: `name/`."""
+    total, repos = 0, []
     for name in git(repo, "ls-files", "-o", "--exclude-standard", "-z").split("\0"):
-        try:
-            total += (Path(repo) / name).stat().st_size if name else 0
-        except OSError:
-            pass
-    return total
+        if name.endswith("/"):
+            repos.append(name)
+        elif name:
+            try:
+                total += (Path(repo) / name).stat().st_size
+            except OSError:
+                pass
+    return total, repos
 
 
 def save(repo, reason):
@@ -86,10 +92,14 @@ def save(repo, reason):
         # A copy of the real index keeps git's record of unchanged files, so only changed files are read.
         real = git_path(repo, "index")
         if real.exists():
-            Path(index).write_bytes(real.read_bytes())
+            shutil.copy2(real, index)  # with its time: git compares it with the files' times to find changes
         elif head:
             git(repo, "read-tree", "HEAD", index=index)
-        git(repo, "add", "-A" if new_files_size(repo) <= MAX_NEW_BYTES else "-u", index=index)
+        size, repos = new_files(repo)
+        if size <= MAX_NEW_BYTES:
+            git(repo, "add", "-A", "--", ".", *[":(exclude,literal)" + r.rstrip("/") for r in repos], index=index)
+        else:
+            git(repo, "add", "-u", index=index)
         tree = git(repo, "write-tree", index=index)
     finally:
         for leftover in (index, index + ".lock"):
@@ -106,6 +116,7 @@ def save(repo, reason):
 
 
 def hook():
+    stamp = None
     try:
         call = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))
         event = str(call.get("hook_event_name") or "")
@@ -119,8 +130,16 @@ def hook():
             return
         result = save(repo, event or "hook")
         stamp.write_text("%s  %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), result), encoding="utf-8")
-    except Exception as e:  # a failed snapshot must never stop the work; the reason goes to the hook log
-        print("crash save failed: %s" % e, file=sys.stderr)
+    except Exception as e:  # a failed snapshot must never stop the work, but the user has to know it is off
+        note = "failed: %s" % e
+        try:
+            told = stamp is not None and stamp.exists() and note in stamp.read_text(encoding="utf-8")
+            if stamp is not None:
+                stamp.write_text("%s  %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), note), encoding="utf-8")
+        except OSError:
+            told = False
+        if not told:
+            print(json.dumps({"systemMessage": "Crash save could not take a snapshot, so unsaved work is not protected. " + note}))
 
 
 def restore(repo, folder, number):
@@ -152,7 +171,7 @@ def main():
         lines = git(repo, "reflog", "show", "--date=iso", branch_ref(repo), check=False).splitlines()
         shown = [re.sub(r"^(\S+) .*@\{([^}]+)\}: (.*)$", r"\1  \2  \3", line) for line in lines]
         print("\n".join("%3d  %s" % (i, line) for i, line in enumerate(shown)) or "no snapshots yet")
-    elif args[0] == "restore" and len(args) in (2, 3):
+    elif args[0] == "restore" and len(args) in (2, 3) and "".join(args[2:]).isdigit() == (len(args) == 3):
         restore(repo, args[1], int(args[2]) if len(args) == 3 else 0)
     else:
         sys.exit(__doc__)

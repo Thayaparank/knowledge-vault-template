@@ -17,7 +17,7 @@ REMINDER (the vault's rules outrank this):
 - If you are not sure of a fact, name, number or path, check it or say you don't know.
 <!-- END -->
 
-<!-- TOPIC words="\bdelete|\bremove\b|clean ?up|\breset\b|\bwipe\b|\boverwrite" -->
+<!-- TOPIC words="\bdelete|\bremove\b|clean ?up|\breset (it|the|my|this|all|everything)\b|\bwipe\b|\boverwrite" -->
 DELETING: list exactly what will go and whether it can be recovered. Wait for a yes before you do it.
 <!-- END -->
 
