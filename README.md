@@ -33,6 +33,9 @@ vault/
 ├── outputs/              # Deliverables you produce: reports, exports, drafts
 ├── templates/            # Blank note templates — copy, don't edit in place
 ├── daily_notes/          # Optional daily journal (YYYY-MM-DD.md)
+├── vault-profile.md      # The setup form: your name, field, projects, approval level, choices
+├── .claude/skills/       # Ready-made skills for Claude Code, including the setup
+├── tools/                # Automations: reminders, crash save, health check, next-step list
 ├── AGENTS.md             # Operating manual for an AI assistant (optional but powerful)
 ├── token-efficiency.md   # Cost practices for working with AI assistants cheaply
 ├── engineering-rules.md  # Optional add-on: rules for AI-assisted coding (delete if not a developer)
@@ -149,11 +152,63 @@ No AI? Everything still works — the manual is just as useful as a human checkl
 
 ---
 
+## Skills Included
+
+Skills are short instruction files that Claude Code loads when they fit the request. They are in [.claude/skills/](.claude/skills/README.md), and each can be turned off in the setup.
+
+| Skill | What it does | Say |
+|---|---|---|
+| `setup-vault` | Sets up or changes this vault from nine questions | `/setup-vault` |
+| `grill-me` | Interviews you until a vague idea is a clear scope | "grill me on this idea" |
+| `grill-with-docs` | The same, and writes the agreed words and decisions into a repo | "grill this and write it down" |
+| `plan-review-panel` | Six expert views attack a plan before you build: requirement, architecture, engineering, security, operations, testing | "review this plan" |
+| `spec-drift-report` | Finds where a project's documents and code no longer match | "drift check `<project>`" |
+| `edit-boundary-guards` | Locks edits to chosen folders; makes destructive commands ask first | "only edit `src/`" |
+| `writing-for-agents` | Trims rules, specs and skills that an AI reads | "tighten this doc" |
+| `wait-what` | Explains the last answer again in plain words | "wait, what?" |
+| `video-content-capture` | Saves what a video says **and** shows as a digest | paste a video link |
+
+They load when the vault folder is open. To use one in every folder, copy it to `~/.claude/skills/`.
+
+**Worth adding from their own authors** (not included, so you get their updates; check each before installing, AGENTS.md rule 20): browser testing with [playwright-cli](https://github.com/microsoft/playwright-cli), a full security check with [security-audit](https://github.com/cloudflare/security-audit-skill), and a searchable map of a large codebase with [graphify](https://github.com/Graphify-Labs/graphify).
+
+---
+
+## Automations Included
+
+Six small scripts in [tools/](tools/README.md). They need Python 3, use no network, and each can be turned on or off in the setup.
+
+| Automation | What it does |
+|---|---|
+| **Auto-prompting** (off at first) | Adds short reminders to your message before the assistant reads it: do only what was asked, don't guess, ask before deleting. You choose the words in [one text file](tools/hooks/auto-prompt.md) |
+| **Crash save** | Keeps a local snapshot of unsaved work while the assistant edits |
+| **Privacy reminder** | Says when an AI tool's data-sharing setting has not been checked for 90 days |
+| **Vault check** | Finds possible passwords, broken links, and pages missing from the index |
+| **Next steps** | Shows what is next in every project, in one list |
+| **Tag index** | Builds the tag list in the wiki index |
+
+The first three are hooks for Claude Code. The other three are plain scripts that work with any AI tool, or none.
+
+---
+
 ## Getting Started
 
-1. Use this template (or clone it) and rename the category folders to fit your field.
-2. Solve one problem and run the learning loop once: capture → distill → connect.
-3. Add your own rules to [AGENTS.md](AGENTS.md) as you learn — when something goes wrong in your workflow, capture the prevention as a numbered rule. The vault improves itself this way. The optional [mistake register](templates/mistake-register-template.md) keeps those rules evidence-based.
+**With Claude Code, nine questions:**
+
+1. Click **Use this template → Create a new repository** and choose **Private**. Your notes will live there.
+2. Clone it and open the folder in Claude Code.
+3. Type `/setup-vault`. It asks for your name, field, projects, AI tools, folder names, approval level, safety blocks, skills, and automations. It shows the plan, waits for your yes, then sets everything up.
+
+Run `/setup-vault` again whenever you want to change something. The answers live in one form, [vault-profile.md](vault-profile.md), so you can also fill it in by hand.
+
+**With another AI tool:** fill in [vault-profile.md](vault-profile.md), then say "read `.claude/skills/setup-vault/SKILL.md` and set up my vault".
+
+**By hand:** rename the category folders to fit your field, and update the folder table in AGENTS.md §2.
+
+Then:
+
+1. Solve one problem and run the learning loop once: capture → distill → connect.
+2. Add your own rules to [AGENTS.md](AGENTS.md) as you learn — when something goes wrong in your workflow, capture the prevention as a numbered rule. The vault improves itself this way. The optional [mistake register](templates/mistake-register-template.md) keeps those rules evidence-based.
 
 Everything compounds from there.
 

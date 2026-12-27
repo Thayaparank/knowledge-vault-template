@@ -1,0 +1,69 @@
+# Vault Profile — the setup form
+
+> The one place that says how **this** vault is set up. Two ways to fill it:
+> **(a)** open this folder in Claude Code and type `/setup-vault`: it asks the questions and does the setup;
+> **(b)** fill in the Answer column yourself, then ask your AI tool to "set up my vault".
+> To change something later, do either again. Leave a line empty to take the default.
+>
+> No passwords, keys or account numbers here (AGENTS.md rule 11).
+
+**Status:** not set up
+**Last set up:** never
+
+## Answers
+
+| # | Question | Answer | Default if empty |
+|---|---|---|---|
+| 1 | Your name, or the name to use in notes and the log | | `owner` |
+| 2 | Your field: software · research or study · legal or business · writing · other | | general |
+| 3 | Projects to start with (name, one line about it, code folder if it has one, yours or a team's/client's) | | none yet |
+| 4 | AI tools you use (Claude Code, Copilot, Codex, Gemini, Cursor…) | | Claude Code |
+| 5 | Folder names for `raw/` and `wiki/` | | the README's row for your field |
+| 6 | How much the assistant asks first: strict · balanced · light | | balanced |
+| 7 | Hard blocks: basic · basic + guards · none | | basic |
+| 8 | Skills to turn off | | none, all on |
+| 9 | Automations to turn on: auto-prompting · crash save · privacy reminder · vault check · next steps · tag index | | all except auto-prompting |
+
+## What the answers mean
+
+**Approval level (6).** The assistant follows the level written above in every session.
+
+| Level | Without asking | Asks first |
+|---|---|---|
+| **strict** | reading, searching, answering | every file change: shows what it will change, then waits |
+| **balanced** | reading; notes, status and log files in this vault; code inside a plan you approved | commits, new dependencies, anything outside the plan |
+| **light** | everything in *balanced*, plus commits on an approved plan once every check passes | anything outside the plan |
+
+At **every** level the assistant asks before it deletes files, pushes, publishes or sends anything,
+installs an add-on, changes settings, or touches money or production. The level never switches off a
+rule in AGENTS.md.
+
+**Hard blocks (7).** Settings in the AI tool itself, so they hold even if the assistant forgets a rule.
+
+| Choice | What it does |
+|---|---|
+| **basic** | the assistant's edit tools can't change files in `raw/`, and `git push --force` is refused |
+| **basic + guards** | also turns on the `edit-boundary-guards` hook (needs Python 3) |
+| **none** | written rules only |
+
+**Automations (9).** They need Python 3. Details: [tools/README.md](tools/README.md).
+
+| Name | What it does | Runs |
+|---|---|---|
+| **auto-prompting** | adds short reminders to each message before the assistant reads it; you choose the words. Uses a little more of your AI allowance | by itself |
+| **crash save** | keeps a local snapshot of unsaved work | by itself |
+| **privacy reminder** | says when an AI tool's data-sharing setting has not been checked for 90 days | by itself |
+| **vault check** | finds possible passwords, broken links and missing index lines | in the first session of each month, and when you ask |
+| **next steps** | one list of what is next in every project | when you ask |
+| **tag index** | rebuilds the tags in the wiki index | after pages are added |
+
+## Privacy checks
+
+One line per AI tool. Open the tool's own privacy settings, turn off "use my data to improve the
+model" if you want it off, then put the date here.
+
+- Claude: last checked never
+
+## Set up so far
+
+*(filled in by the setup: folders, projects, skills turned off, blocks and automations turned on)*

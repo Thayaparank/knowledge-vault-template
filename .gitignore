@@ -17,3 +17,7 @@ desktop.ini
 .obsidian/workspace*.json
 .obsidian/cache
 *.swp
+
+# Script leftovers and per-machine Claude Code settings
+__pycache__/
+.claude/settings.local.json

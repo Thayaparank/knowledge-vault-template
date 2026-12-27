@@ -36,6 +36,9 @@ Every file should still be useful 12 months from now.
 | `outputs/` | Generated deliverables — reports, exports, drafts. | Editable, disposable |
 | `templates/` | Canonical templates for each note type. Copy, don't edit in place. | Editable (rare) |
 | `daily_notes/` | Daily journal entries (`YYYY-MM-DD.md`). | Append-only |
+| `vault-profile.md` | The setup form: the owner's name, field, projects, approval level, and choices. | Changed by the owner or `/setup-vault` |
+| `.claude/skills/` | Skills this vault ships with, plus the owner's own. | Editable |
+| `tools/` | Automations: hooks that run by themselves, and scripts to run on request ([tools/README.md](tools/README.md)). | Changed only when the owner asks |
 
 ---
 
@@ -63,8 +66,9 @@ These rules apply in every session.
 18. **Goal first: findings are asked about, never just done.** Do the task the owner asked for, and only that, first. A bug, an improvement, or another system noticed along the way is not done: once the goal is finished, ask one clear line, `Found: <X>. Do it? yes/no`. Ask straight away only if it blocks the goal. Yes means do it. No, or no answer, means add it to a "Found, not approved" checklist in the project's status file, with the date and why it matters. A "why?" from the owner is a question, not a request to change course.
 19. **A rule the AI must never break also gets a hard control.** A written rule is a request: the model chooses to follow it. For anything absolute (never force-push, never delete outside a folder, never touch production), also add a deny entry in the AI tool's own permission settings, so the tool blocks the action before the model can take it. A rule with no matching setting is not finished. Re-check the allow list now and then: a broad allow entry can quietly cover an action a rule forbids.
 20. **Check outside add-ons before installing them.** A skill, plugin, MCP server, extension, or prompt pack from outside the vault is code or instructions that will run with your rights. Before installing one, read what it does, run an offline scanner if one exists for that kind of add-on, report what it touches (files, network, shell, credentials), and get the owner's yes. Keep the upstream files unchanged plus a note of where they came from, so an update can be compared.
+21. **Follow the vault profile.** Read [vault-profile.md](vault-profile.md) at the start of a session: it holds the owner's name, the approval level, and which options are on. If its status is `not set up`, offer the setup once (`/setup-vault`, or read `.claude/skills/setup-vault/SKILL.md`), then do what was asked. Until then use the defaults in the form. The profile chooses between options; it never switches off a rule in this manual. For the automations it lists as on: run `tools/vault_check.py` in the first session of each month and after a structure change, use `tools/next_steps.py` when asked what is next, and run `tools/tag_index.py` after adding wiki pages. Report what the check finds; fix it only on the owner's yes.
 
-**Developers:** an optional add-on with engineering rules for AI-assisted coding (layered architecture, approval gates, delegation supervision, git discipline, QA walks) lives in [engineering-rules.md](engineering-rules.md) — adopt it or delete it.
+**Developers:** an optional add-on with engineering rules for AI-assisted coding (layered architecture, approval gates, delegation supervision, git discipline, QA walks) lives in [engineering-rules.md](engineering-rules.md) — adopt it or delete it. If the profile says `Engineering rules: off`, ignore that file.
 
 ---
 
